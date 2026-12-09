@@ -39,3 +39,26 @@ services:
       - /dev/dri:/dev/dri
     # the a310 low profile handles transcode; see README for the intel
     # driver setup on debian before this works
+
+  # slskd: soulseek client-server for grabbing music (samara's claude drives it)
+  slskd:
+    image: ghcr.io/slskd/slskd:latest
+    container_name: slskd
+    restart: unless-stopped
+    environment:
+      # set a strong shared password before exposing anything beyond the tailnet
+      - SLSKD_PASSWORD=${SLSKD_PASSWORD:?set SLSKD_PASSWORD in .env}
+      - SLSKD_DOWNLOADS=/downloads
+      - SLSKD_COMPLETE=/complete
+      - SLSKD_TAILNET_MODE=true
+    volumes:
+      - ./slskd/config:/app/config
+      - ./slskd/downloads:/downloads
+      - ./slskd/complete:/complete
+      # put downloads straight into navidrome's music folder so new tracks
+      # show up in samara's library without a copy step
+      - /mnt/media/music:/complete/music:rw
+    ports:
+      - "127.0.0.1:5030:5030"
+    networks:
+      - mediacompose_default

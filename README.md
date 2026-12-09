@@ -87,3 +87,34 @@ over a local websocket, so her status updates while she listens from her
 phone or browser.
 
 The plugin also scrobbles to last.fm as a side effect if she has it.
+
+
+## slskd: grabbing music from soulseek
+
+slskd is a soulseek client with a web UI and an API, so samara's claude can
+drive it to search and download tracks. It lands downloads in the navidrome
+music folder, so new stuff shows up in her library automatically.
+
+One time:
+
+1. Set a password in a `.env` file next to the compose file:
+
+       echo "SLSKD_PASSWORD=a-strong-password-here" > .env
+
+2. Start it:
+
+       docker compose up -d slskd
+
+3. Open the web UI at http://<box-ip>:5030 from the tailnet, log in, and
+   connect a soulseek account. If samara does not have one she can register
+   at soulseek.net, it is free.
+
+How samara's claude uses it: slskd has a REST API and a web UI. To grab a
+track, search by artist and title, pick a user with a good speed and file
+quality, and enqueue the download. Finished files land in the complete
+volume, which is mounted into navidrome's music folder.
+
+Note: the compose binds the web UI to 127.0.0.1 only. To reach it from
+another device on the tailnet, either access it through the box itself or
+change the port binding. Keep the password set; do not expose this to the
+open internet.
