@@ -14,8 +14,10 @@ services:
       ND_DATAFOLDER: /data
     volumes:
       - ./navidrome/data:/data
+      - ./navidrome/plugins:/plugins
       - /mnt/media/music:/music:ro
     # no GPU needed; navidrome is cpu-only and the i3 handles it fine
+    # discord rich presence plugin lives in ./navidrome/plugins (see README)
 
   jellyfin:
     image: jellyfin/jellyfin:latest

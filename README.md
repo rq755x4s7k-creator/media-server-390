@@ -62,3 +62,28 @@ Check with:
 
     docker compose logs -f navidrome
     docker compose logs -f jellyfin
+
+
+## Discord rich presence for Samara's navidrome
+
+Samara plays through her phone or web browser, and the official navidrome
+plugin shows what she is playing in her Discord status. The plugin runs
+server side, so it works no matter which client she streams from.
+
+Setup, one time:
+
+    mkdir -p navidrome/plugins
+    curl -fsSL -o navidrome/plugins/discord-rich-presence.ndp \
+      https://github.com/navidrome/discord-rich-presence-plugin/releases/download/v2.0.0/discord-rich-presence.ndp
+
+Then restart navidrome:
+
+    docker compose restart navidrome
+
+In the navidrome web UI, go to Settings > Plugins > Discord Rich Presence
+and fill in the configuration. On Samara's side she just needs the Discord
+desktop app open with activity sharing enabled; the plugin talks to Discord
+over a local websocket, so her status updates while she listens from her
+phone or browser.
+
+The plugin also scrobbles to last.fm as a side effect if she has it.
