@@ -1,0 +1,39 @@
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    restart: unless-stopped
+    ports:
+      - "4533:4533"
+    environment:
+      ND_SCANSCHEDULE: "@every 1h"
+      ND_LOGLEVEL: info
+      ND_SESSIONTIMEOUT: 24h
+      # music lives on the big disk, mount it here
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+    volumes:
+      - ./navidrome/data:/data
+      - /mnt/media/music:/music:ro
+    # no GPU needed; navidrome is cpu-only and the i3 handles it fine
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    environment:
+      # intel arc / intel GPU stack
+      JELLYFIN_PublishedServerUrl: http://localhost:8096
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - /mnt/media/movies:/data/movies:ro
+      - /mnt/media/tv:/data/tv:ro
+      # pass the /dev/dri render node through for hardware transcode
+      - /dev/dri:/dev/dri
+    devices:
+      - /dev/dri:/dev/dri
+    # the a310 low profile handles transcode; see README for the intel
+    # driver setup on debian before this works
